@@ -1,0 +1,79 @@
+*floaterm.txt*  Floating terminal helper for Neovim
+
+==============================================================================
+CONTENTS                                          *floaterm-contents*
+
+1. Introduction ............................ |floaterm-introduction|
+2. Installation .............................. |floaterm-installation|
+3. Configuration ............................ |floaterm-configuration|
+4. Commands ..................................... |floaterm-commands|
+5. Keymaps ....................................... |floaterm-keymaps|
+6. Testing ....................................... |floaterm-testing|
+
+==============================================================================
+1. Introduction                            *floaterm-introduction*
+
+floaterm.nvim provides a simple floating terminal window for Neovim.
+
+==============================================================================
+2. Installation                            *floaterm-installation*
+
+Example with lazy.nvim: >lua
+  {
+    'gabrielgnsilva/floaterm.nvim',
+    cmd = 'FloatingTerminal',
+    keys = '<leader>t',
+    opts = {},
+  }
+<
+
+==============================================================================
+3. Configuration                          *floaterm-configuration*
+
+Default configuration: >lua
+  require('floaterm').setup({
+    keys = {
+      toggle = '<leader>t',
+      escape = '<Esc><Esc>',
+    },
+    title = 'Floating Terminal',
+    border = 'rounded',
+    zindex = 50,
+    enter_insert = true,
+    size = {
+      width_ratio = 0.8,
+      height_ratio = 0.8,
+      row_ratio = 1 / 3,
+      resize_width_ratio = 0.9,
+      resize_height_ratio = 0.9,
+    },
+  })
+<
+
+Configuration is validated during setup. Keymaps must be non-empty strings and
+all size ratios must be greater than 0 and less than or equal to 1.
+
+==============================================================================
+4. Commands                                   *floaterm-commands*
+
+                                               *:FloatingTerminal*
+:FloatingTerminal
+  Toggle the floating terminal window.
+
+==============================================================================
+5. Keymaps                                     *floaterm-keymaps*
+
+Default keymaps: >
+  <leader>t
+  <Esc><Esc>
+<
+
+==============================================================================
+6. Testing                                     *floaterm-testing*
+
+From the plugin directory: >
+  make test
+<
+
+==============================================================================
+vim:tw=78:ts=8:noet:ft=help:norl:
