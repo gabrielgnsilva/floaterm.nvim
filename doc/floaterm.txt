@@ -40,6 +40,7 @@ Default configuration: >lua
     border = 'rounded',
     zindex = 50,
     enter_insert = true,
+    use_oil_cwd = false,
     size = {
       width_ratio = 0.8,
       height_ratio = 0.8,
@@ -52,6 +53,15 @@ Default configuration: >lua
 
 Configuration is validated during setup. Keymaps must be non-empty strings and
 all size ratios must be greater than 0 and less than or equal to 1.
+
+Set `use_oil_cwd = true` to start the terminal in the current oil.nvim
+directory when opening it from an Oil buffer. When Oil is unavailable or no Oil
+directory is active, the terminal uses Neovim's current working directory.
+
+To use Oil's directory only for a specific keymap, keep `use_oil_cwd = false`
+in setup and call: >lua
+  require('floaterm').toggle({ use_oil_cwd = true })
+<
 
 ==============================================================================
 4. Commands                                   *floaterm-commands*

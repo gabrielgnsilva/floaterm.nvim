@@ -8,9 +8,11 @@ describe('floaterm', function()
   local original_buf_is_valid
   local original_feedkeys
   local original_terminal
+  local original_termopen
   local original_win_hide
   local original_win_set_config
   local original_buf_get_option
+  local original_oil
 
   before_each(function()
     package.loaded['floaterm'] = nil
@@ -24,9 +26,11 @@ describe('floaterm', function()
     original_buf_is_valid = vim.api.nvim_buf_is_valid
     original_feedkeys = vim.api.nvim_feedkeys
     original_terminal = vim.cmd.terminal
+    original_termopen = vim.fn.termopen
     original_win_hide = vim.api.nvim_win_hide
     original_win_set_config = vim.api.nvim_win_set_config
     original_buf_get_option = vim.api.nvim_buf_get_option
+    original_oil = package.loaded.oil
   end)
 
   after_each(function()
@@ -39,9 +43,11 @@ describe('floaterm', function()
     vim.api.nvim_buf_is_valid = original_buf_is_valid
     vim.api.nvim_feedkeys = original_feedkeys
     vim.cmd.terminal = original_terminal
+    vim.fn.termopen = original_termopen
     vim.api.nvim_win_hide = original_win_hide
     vim.api.nvim_win_set_config = original_win_set_config
     vim.api.nvim_buf_get_option = original_buf_get_option
+    package.loaded.oil = original_oil
   end)
 
   it('merges user options on setup', function()
@@ -243,6 +249,186 @@ describe('floaterm', function()
     plugin.toggle()
 
     assert.is_false(terminal_called)
+  end)
+
+  it('opens terminal using oil current directory when enabled', function()
+    local plugin = require('floaterm')
+    local termopen_opts
+    local terminal_called = false
+    local real_buf = original_create_buf(false, true)
+    local oil_buf = original_create_buf(false, true)
+    local current_buf = oil_buf
+
+    vim.keymap.set = function() end
+    vim.api.nvim_create_augroup = function()
+      return 1
+    end
+    vim.api.nvim_create_autocmd = function() end
+    vim.api.nvim_win_is_valid = function()
+      return false
+    end
+    vim.api.nvim_buf_is_valid = function()
+      return false
+    end
+    vim.api.nvim_create_buf = function()
+      return real_buf
+    end
+    vim.api.nvim_open_win = function()
+      current_buf = real_buf
+      return 20
+    end
+    vim.cmd.terminal = function()
+      terminal_called = true
+    end
+    vim.fn.termopen = function(_, opts)
+      termopen_opts = opts
+    end
+    vim.api.nvim_feedkeys = function() end
+    package.loaded.oil = {
+      get_current_dir = function()
+        if current_buf == oil_buf then
+          return '/tmp/project'
+        end
+
+        return nil
+      end,
+    }
+
+    plugin.setup({ use_oil_cwd = true })
+    plugin.toggle()
+
+    assert.is_false(terminal_called)
+    assert.are.same({ cwd = '/tmp/project' }, termopen_opts)
+  end)
+
+  it('falls back to default terminal cwd when oil cwd is disabled', function()
+    local plugin = require('floaterm')
+    local termopen_called = false
+    local terminal_called = false
+    local real_buf = original_create_buf(false, true)
+
+    vim.keymap.set = function() end
+    vim.api.nvim_create_augroup = function()
+      return 1
+    end
+    vim.api.nvim_create_autocmd = function() end
+    vim.api.nvim_win_is_valid = function()
+      return false
+    end
+    vim.api.nvim_buf_is_valid = function()
+      return false
+    end
+    vim.api.nvim_create_buf = function()
+      return real_buf
+    end
+    vim.api.nvim_open_win = function()
+      return 20
+    end
+    vim.cmd.terminal = function()
+      terminal_called = true
+    end
+    vim.fn.termopen = function()
+      termopen_called = true
+    end
+    vim.api.nvim_feedkeys = function() end
+    package.loaded.oil = {
+      get_current_dir = function()
+        return '/tmp/project'
+      end,
+    }
+
+    plugin.setup({ use_oil_cwd = false })
+    plugin.toggle()
+
+    assert.is_true(terminal_called)
+    assert.is_false(termopen_called)
+  end)
+
+  it('uses oil current directory when enabled for a single toggle', function()
+    local plugin = require('floaterm')
+    local termopen_opts
+    local terminal_called = false
+    local real_buf = original_create_buf(false, true)
+
+    vim.keymap.set = function() end
+    vim.api.nvim_create_augroup = function()
+      return 1
+    end
+    vim.api.nvim_create_autocmd = function() end
+    vim.api.nvim_win_is_valid = function()
+      return false
+    end
+    vim.api.nvim_buf_is_valid = function()
+      return false
+    end
+    vim.api.nvim_create_buf = function()
+      return real_buf
+    end
+    vim.api.nvim_open_win = function()
+      return 20
+    end
+    vim.cmd.terminal = function()
+      terminal_called = true
+    end
+    vim.fn.termopen = function(_, opts)
+      termopen_opts = opts
+    end
+    vim.api.nvim_feedkeys = function() end
+    package.loaded.oil = {
+      get_current_dir = function()
+        return '/tmp/project'
+      end,
+    }
+
+    plugin.setup({ use_oil_cwd = false })
+    plugin.toggle({ use_oil_cwd = true })
+
+    assert.is_false(terminal_called)
+    assert.are.same({ cwd = '/tmp/project' }, termopen_opts)
+    assert.is_false(plugin.config.use_oil_cwd)
+  end)
+
+  it('falls back to default terminal cwd when oil cwd lookup fails', function()
+    local plugin = require('floaterm')
+    local termopen_called = false
+    local terminal_called = false
+    local real_buf = original_create_buf(false, true)
+
+    vim.keymap.set = function() end
+    vim.api.nvim_create_augroup = function()
+      return 1
+    end
+    vim.api.nvim_create_autocmd = function() end
+    vim.api.nvim_win_is_valid = function()
+      return false
+    end
+    vim.api.nvim_buf_is_valid = function()
+      return false
+    end
+    vim.api.nvim_create_buf = function()
+      return real_buf
+    end
+    vim.api.nvim_open_win = function()
+      return 20
+    end
+    vim.cmd.terminal = function()
+      terminal_called = true
+    end
+    vim.fn.termopen = function()
+      termopen_called = true
+    end
+    vim.api.nvim_feedkeys = function() end
+    package.loaded.oil = {
+      get_current_dir = function()
+        error('not an oil buffer')
+      end,
+    }
+
+    plugin.setup({ use_oil_cwd = true })
+    plugin.toggle()
+
+    assert.is_true(terminal_called)
+    assert.is_false(termopen_called)
   end)
 
   it('resizes the floating window on VimResized when open', function()

@@ -9,6 +9,7 @@ local default_config = {
   border = 'rounded',
   zindex = 50,
   enter_insert = true,
+  use_oil_cwd = false,
   size = {
     width_ratio = 0.8,
     height_ratio = 0.8,
@@ -47,6 +48,10 @@ local function validate(config)
 
   if type(config.keys.escape) ~= 'string' or config.keys.escape == '' then
     error('floaterm: keys.escape must be a non-empty string')
+  end
+
+  if type(config.use_oil_cwd) ~= 'boolean' then
+    error('floaterm: use_oil_cwd must be a boolean')
   end
 
   for _, path in ipairs(ratio_paths) do
