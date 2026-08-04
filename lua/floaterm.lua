@@ -29,8 +29,31 @@ local function resize_window_if_open(config)
   )
 end
 
-local function ensure_terminal_buffer()
+local function oil_cwd(config)
+  if not config.use_oil_cwd then
+    return nil
+  end
+
+  local ok, oil = pcall(require, 'oil')
+  if not ok then
+    return nil
+  end
+
+  local cwd_ok, cwd = pcall(oil.get_current_dir)
+  if not cwd_ok then
+    return nil
+  end
+
+  return cwd
+end
+
+local function ensure_terminal_buffer(cwd)
   if vim.api.nvim_buf_get_option(core.state.floating.buf, 'buftype') == 'terminal' then
+    return
+  end
+
+  if cwd and cwd ~= '' then
+    vim.fn.termopen(vim.o.shell, { cwd = cwd })
     return
   end
 
@@ -67,10 +90,13 @@ function M.exit_terminal_mode()
   return '<C-\\><C-n>'
 end
 
-function M.toggle()
+function M.toggle(opts)
+  opts = opts or {}
+
   if not vim.api.nvim_win_is_valid(core.state.floating.win) then
+    local cwd = oil_cwd(vim.tbl_extend('force', M.config, opts))
     core.state.floating = core.create_window(M.config, core.state.floating.buf)
-    ensure_terminal_buffer()
+    ensure_terminal_buffer(cwd)
     enter_insert_mode_if_needed(M.config)
     return
   end

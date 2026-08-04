@@ -11,6 +11,7 @@ Simple Neovim plugin to toggle a floating terminal window.
 - Configurable exit key in terminal mode
 - Configurable floating window size and layout
 - Automatically resizes the floating window on `VimResized`
+- Optionally starts the terminal in the current `oil.nvim` directory
 
 ## Plugin structure
 
@@ -48,6 +49,7 @@ require('floaterm').setup({
   border = 'rounded',
   zindex = 50,
   enter_insert = true,
+  use_oil_cwd = false,
   size = {
     width_ratio = 0.8,
     height_ratio = 0.8,
@@ -101,6 +103,30 @@ require('floaterm').setup({
 require('floaterm').setup({
   enter_insert = false,
 })
+```
+
+### Use the current oil.nvim directory
+
+When enabled, opening the terminal from an `oil.nvim` buffer starts the terminal in
+that directory. If `oil.nvim` is unavailable or no Oil directory is active, the
+terminal uses Neovim's current working directory.
+
+```lua
+require('floaterm').setup({
+  use_oil_cwd = true,
+})
+```
+
+Or keep it disabled by default and use Oil's directory only in one keymap:
+
+```lua
+require('floaterm').setup({
+  use_oil_cwd = false,
+})
+
+vim.keymap.set('n', '<leader>ot', function()
+  require('floaterm').toggle({ use_oil_cwd = true })
+end, { desc = 'Open terminal in oil.nvim directory' })
 ```
 
 ### Customize size ratios

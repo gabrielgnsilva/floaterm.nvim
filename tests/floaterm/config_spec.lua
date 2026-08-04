@@ -57,6 +57,16 @@ describe('floaterm config', function()
     end, 'floaterm: keys.escape must be a non-empty string')
   end)
 
+  it('rejects invalid oil cwd config', function()
+    local config = require('floaterm.config')
+
+    assert.has_error(function()
+      config.merge({
+        use_oil_cwd = 'yes',
+      })
+    end, 'floaterm: use_oil_cwd must be a boolean')
+  end)
+
   it('rejects invalid size fields consistently', function()
     local config = require('floaterm.config')
 
